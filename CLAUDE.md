@@ -71,7 +71,7 @@
   - urgency: "high" | "medium" | "low"（high＝すぐに人が動く、medium＝今日中、low＝それ以外。定数 URGENCIES）
   - category: "空調" | "ゴミ" | "入退館" | "停電" | "共用施設" | "駐輪場" | "その他"（定数 CATEGORIES）
   - source_page: number | null（根拠のページ番号。1以上の整数。マニュアルに記載がないとき、ガス・電気・消防設備の操作で答えないときは null）
-- 関数：hashCode、getSessionDays、findBuildingByCode、createSession、deleteSession、getSession（sid からログインの状態を確かめる。期限内なら { sessionId, building: { id, name, center_phone } }、それ以外は null）、readSid（リクエストの Cookie から sid を取り出す）、sessionCookie（Set-Cookie の値を作る。本番だけ Secure）、定数 SESSION_COOKIE・型 Session（src/lib/session.ts）。POST・DELETE（app/api/session/route.ts）。searchPages（buildingId と質問から、関係するページを点数の高い順に3ページまで返す。点数は共通する「2文字の組」の数で、2未満は返さない）・型 ManualPage { page, title, content }（src/lib/search.ts）
+- 関数：hashCode、getSessionDays、findBuildingByCode、createSession、deleteSession、getSession（sid からログインの状態を確かめる。期限内なら { sessionId, building: { id, name, center_phone } }、それ以外は null）、readSid（リクエストの Cookie から sid を取り出す）、sessionCookie（Set-Cookie の値を作る。本番だけ Secure）、定数 SESSION_COOKIE・型 Session（src/lib/session.ts）。POST・DELETE（app/api/session/route.ts）。searchPages（buildingId と質問から、関係するページを点数の高い順に3ページまで返す。点数は共通する「2文字の組」の数で、2未満は返さない）・型 ManualPage { page, title, content }（src/lib/search.ts）。redact（質問の電話番号・メールアドレス・部屋番号・名乗った氏名を [電話番号] などに置き換える）（src/lib/redact.ts）。askLlm（AI に回答を1回だけ作ってもらい、AnswerSchema の形で返す。読めなければ LlmError）・定数 MODEL・型 LlmInput・LlmError（src/lib/llm.ts）。recordInquiry（inquiries に記録する）（src/lib/inquiries.ts）。定数 QUESTION_MAX・型 AskInput（src/schemas/ask.ts）。POST（app/api/ask/route.ts）
 
 ## コードの決まり
 - SQL の値は `getDb().prepare("SELECT ... WHERE building_id = ?").bind(id)` のように `?` で渡す。文字列をつなげて SQL を作らない
