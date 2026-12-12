@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireSession } from "@/src/lib/auth";
-import { Icon } from "@/app/components/icon";
-import { telHref } from "@/app/components/tel";
+import { Icon } from "@/app/_components/icon";
+import { telHref } from "@/app/_components/tel";
 
 export const metadata: Metadata = { title: "ホーム｜テナントポータル" };
 

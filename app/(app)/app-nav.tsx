@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Icon, type IconName } from "@/app/components/icon";
+import { Icon, type IconName } from "@/app/_components/icon";
 
 // MVP の画面は「ホーム」と「相談する」の2つだけ。ほかの画面へのリンクは置かない
 const LINKS: { href: string; label: string; icon: IconName }[] = [

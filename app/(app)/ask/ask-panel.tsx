@@ -2,8 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Icon } from "@/app/components/icon";
-import { telHref } from "@/app/components/tel";
+import { Icon } from "@/app/_components/icon";
+import { telHref } from "@/app/_components/tel";
 import { emergencyNotice } from "@/src/lib/emergency";
 import { sourceLabel } from "@/src/lib/source-label";
 import type { Answer } from "@/src/schemas/answer";

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { requireSession } from "@/src/lib/auth";
-import { Icon } from "@/app/components/icon";
+import { Icon } from "@/app/_components/icon";
 import { AppNav } from "./app-nav";
 
 // ログインのあとの画面（ホーム・相談する）で共通のヘッダー。ログインしていなければ、ログインの画面に移す

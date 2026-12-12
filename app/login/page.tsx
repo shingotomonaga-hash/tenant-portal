@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentSession } from "@/src/lib/auth";
-import { Icon } from "@/app/components/icon";
+import { Icon } from "@/app/_components/icon";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "ログイン｜テナントポータル" };

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Icon } from "@/app/components/icon";
+import { Icon } from "@/app/_components/icon";
 
 // ビルのコードを POST /api/session に送る。うまくいけばホームへ、違えばエラーを出す
 export function LoginForm() {
