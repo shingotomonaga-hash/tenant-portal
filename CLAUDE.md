@@ -71,7 +71,7 @@
   - urgency: "high" | "medium" | "low"（high＝すぐに人が動く、medium＝今日中、low＝それ以外。定数 URGENCIES）
   - category: "空調" | "ゴミ" | "入退館" | "停電" | "共用施設" | "駐輪場" | "その他"（定数 CATEGORIES）
   - source_page: number | null（根拠のページ番号。1以上の整数。マニュアルに記載がないとき、ガス・電気・消防設備の操作で答えないときは null）
-- 関数：（Chapter 6・7 で作った関数を、tdd のスキルが書き足す）
+- 関数：hashCode、getSessionDays、findBuildingByCode、createSession、deleteSession、getSession（sid からログインの状態を確かめる。期限内なら { sessionId, building: { id, name, center_phone } }、それ以外は null）、readSid（リクエストの Cookie から sid を取り出す）、sessionCookie（Set-Cookie の値を作る。本番だけ Secure）、定数 SESSION_COOKIE・型 Session（src/lib/session.ts）。POST・DELETE（app/api/session/route.ts）
 
 ## コードの決まり
 - SQL の値は `getDb().prepare("SELECT ... WHERE building_id = ?").bind(id)` のように `?` で渡す。文字列をつなげて SQL を作らない
