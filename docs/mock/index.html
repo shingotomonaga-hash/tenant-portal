@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<!--
+  テナントポータル 画面の見本（モック）  見本のビル：有楽町Aビル
+  画面の一覧
+    1. ログイン  /login  （#login） … ストーリー1
+    2. ホーム    /       （#home）  … ストーリー1（ログインのあとの入口）
+    3. 相談      /ask    （#ask）   … ストーリー2・3・4
+  状態（読み込み中・0件・エラー・緊急など）は、右下の「状態を切り替える」から選ぶ。
+  開き方：open docs/mock/index.html
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ログイン｜テナントポータル</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-feature-settings: "palt" 1; }
+  .ico { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .ico-sm { width: 1rem; height: 1rem; }
+  .ico-lg { width: 1.5rem; height: 1.5rem; }
+  .skel { @apply rounded bg-slate-200 animate-pulse; }
+</style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+
+<!-- アイコン（線の太さ 1.75、24 の枠でそろえる） -->
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 10h4a1 1 0 0 1 1 1v10"/><path d="M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h9"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-4.9"/><path d="M19 4.5V8h-3.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.3 4.6-4.8"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+</svg>
+
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:shadow">本文へ移動</a>
+
+<!-- ===== ヘッダー（ログインのあとの画面で共通） ===== -->
+<header id="app-header" class="sticky top-0 z-30 border-b border-slate-200 bg-white" hidden>
+  <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
+    <a href="#home" class="flex min-w-0 items-center gap-2.5">
+      <span class="grid size-8 flex-none place-items-center rounded-md bg-teal-700 text-white">
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-building"/></svg>
+      </span>
+      <span class="hidden text-sm font-semibold tracking-wide text-slate-900 sm:inline">テナントポータル</span>
+      <span class="hidden h-4 w-px bg-slate-200 sm:block" aria-hidden="true"></span>
+      <span class="truncate text-sm text-slate-700">有楽町Aビル</span>
+    </a>
+    <nav class="ml-auto flex items-center gap-1" aria-label="メニュー">
+      <a href="#home" data-nav="home" class="nav-link flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-home"/></svg>ホーム
+      </a>
+      <a href="#ask" data-nav="ask" class="nav-link flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-chat"/></svg>相談する
+      </a>
+      <span class="mx-1 h-5 w-px bg-slate-200" aria-hidden="true"></span>
+      <a href="#login" class="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-logout"/></svg><span class="hidden sm:inline">ログアウト</span><span class="sr-only sm:hidden">ログアウト</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===== 1. ログイン（/login） ===== -->
+<section id="login" data-title="ログイン" class="screen flex min-h-screen items-center justify-center px-4 py-12">
+  <div class="w-full max-w-sm">
+    <div class="mb-8 flex flex-col items-center text-center">
+      <span class="grid size-12 place-items-center rounded-lg bg-teal-700 text-white">
+        <svg class="ico ico-lg" aria-hidden="true"><use href="#i-building"/></svg>
+      </span>
+      <h1 class="mt-4 text-2xl font-bold tracking-tight">テナントポータル</h1>
+      <p class="mt-1.5 text-sm text-slate-500">入居ビルのテナントマニュアルで、困りごとを解決</p>
+    </div>
+
+    <form class="login-form rounded-xl border border-slate-200 bg-white p-6 shadow-sm" novalidate>
+      <!-- エラー -->
+      <div data-state="error" hidden class="mb-5 flex items-start gap-2.5 rounded-md bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">
+        <svg class="ico ico-sm mt-0.5" aria-hidden="true"><use href="#i-alert"/></svg>
+        <span>コードが正しくありません</span>
+      </div>
+
+      <label for="code" class="block text-sm font-medium text-slate-800">ビルのコード</label>
+      <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例：YURAKU-2026"
+        class="code-input mt-2 block w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 font-mono text-base tracking-wider text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20">
+
+      <button type="submit" class="login-btn mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-teal-700/70">
+        <span data-state="loading" hidden class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>
+        <span class="login-label">ログイン</span>
+      </button>
+    </form>
+
+    <p class="mt-6 text-center text-xs text-slate-500">コードは、ビルの管理センターからお知らせしています</p>
+  </div>
+</section>
+
+<!-- ===== 2. ホーム（/） ===== -->
+<section id="home" data-title="ホーム" class="screen" hidden>
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+
+    <!-- ふつう -->
+    <div data-state="normal">
+      <div class="mb-8">
+        <p class="text-sm font-medium text-teal-700">ようこそ</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">有楽町Aビル</h1>
+        <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+          <span class="flex items-center gap-1.5"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-pin"/></svg>東京都千代田区有楽町一丁目</span>
+          <span>JR・東京メトロ「有楽町駅」徒歩1分</span>
+        </p>
+      </div>
+
+      <div class="grid gap-5 lg:grid-cols-3">
+        <!-- 相談の入口 -->
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2 sm:p-7">
+          <div class="flex items-start gap-4">
+            <span class="grid size-11 flex-none place-items-center rounded-lg bg-teal-50 text-teal-700">
+              <svg class="ico ico-lg" aria-hidden="true"><use href="#i-chat"/></svg>
+            </span>
+            <div class="min-w-0">
+              <h2 class="text-lg font-semibold">困りごとを相談する</h2>
+              <p class="mt-1 text-sm leading-relaxed text-slate-600">有楽町Aビルのテナントマニュアルをもとに、24時間すぐにお答えします。</p>
+            </div>
+          </div>
+          <a href="#ask" class="mt-6 flex items-center justify-between gap-3 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-400 hover:border-teal-600">
+            <span class="truncate">例：土曜日も空調は使えますか？</span>
+            <span class="flex flex-none items-center gap-1.5 rounded-md bg-teal-700 px-3 py-1.5 text-sm font-semibold text-white">相談する<svg class="ico ico-sm" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+          <div class="mt-4 flex flex-wrap gap-2" aria-label="よくある相談の分類">
+            <a href="#ask" class="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-700 hover:border-teal-600 hover:text-teal-800">空調</a>
+            <a href="#ask" class="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-700 hover:border-teal-600 hover:text-teal-800">ゴミ</a>
+            <a href="#ask" class="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-700 hover:border-teal-600 hover:text-teal-800">入退館</a>
+            <a href="#ask" class="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-700 hover:border-teal-600 hover:text-teal-800">停電</a>
+            <a href="#ask" class="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-700 hover:border-teal-600 hover:text-teal-800">共用施設</a>
+          </div>
+        </div>
+
+        <!-- 管理センター -->
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 class="text-sm font-semibold text-slate-500">管理センター</h2>
+          <a href="tel:0300000000" class="mt-3 flex items-center gap-2 text-2xl font-bold tracking-wide text-slate-900 hover:text-teal-800">
+            <svg class="ico text-teal-700" aria-hidden="true"><use href="#i-phone"/></svg>03-0000-0000
+          </a>
+          <dl class="mt-4 space-y-2 text-sm">
+            <div class="flex gap-3"><dt class="w-12 flex-none text-slate-500">場所</dt><dd>地下2階 南側 管理室</dd></div>
+            <div class="flex gap-3"><dt class="w-12 flex-none text-slate-500">受付</dt><dd>24時間（警備員が常駐）</dd></div>
+          </dl>
+          <p class="mt-4 rounded-md bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600">火災・水漏れ・閉じ込め・けが・不審者は、すぐにお電話ください。</p>
+        </div>
+
+        <!-- 開館時間・空調時間 -->
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="flex items-center gap-2 text-base font-semibold"><svg class="ico text-teal-700" aria-hidden="true"><use href="#i-clock"/></svg>開館時間と空調時間</h2>
+            <span class="text-xs text-slate-500">マニュアル p.2・p.3</span>
+          </div>
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full min-w-[20rem] text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-left text-xs text-slate-500">
+                  <th scope="col" class="py-2 pr-4 font-medium"></th>
+                  <th scope="col" class="py-2 pr-4 font-medium">平日</th>
+                  <th scope="col" class="py-2 pr-4 font-medium">土曜日</th>
+                  <th scope="col" class="py-2 font-medium">日曜日・祝日</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <th scope="row" class="py-3 pr-4 text-left font-medium text-slate-700">開館</th>
+                  <td class="whitespace-nowrap py-3 pr-4 tabular-nums">8:00〜23:00</td>
+                  <td class="whitespace-nowrap py-3 pr-4 tabular-nums">8:00〜22:30</td>
+                  <td class="whitespace-nowrap py-3 tabular-nums">8:00〜21:30</td>
+                </tr>
+                <tr>
+                  <th scope="row" class="py-3 pr-4 text-left font-medium text-slate-700">空調（事務所）</th>
+                  <td class="whitespace-nowrap py-3 pr-4 tabular-nums">9:00〜18:00<span class="block whitespace-nowrap text-xs text-slate-500">6〜9月は19:00まで</span></td>
+                  <td class="whitespace-nowrap py-3 pr-4 tabular-nums">9:00〜15:00</td>
+                  <td class="py-3 text-slate-500">なし</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- お知らせ -->
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 class="text-base font-semibold">お知らせ</h2>
+          <ul class="mt-4 space-y-4">
+            <li class="flex gap-3">
+              <span class="mt-0.5 grid size-8 flex-none place-items-center rounded-md bg-slate-100 text-slate-700"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+              <div class="min-w-0">
+                <p class="text-sm font-medium">全館停電（法定点検）</p>
+                <p class="mt-0.5 text-sm text-slate-600">12月第4土曜日・日曜日の予定です。電気・水道を止めます。</p>
+                <p class="mt-1 text-xs text-slate-500">マニュアル p.9</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="mt-0.5 grid size-8 flex-none place-items-center rounded-md bg-slate-100 text-slate-700"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-doc"/></svg></span>
+              <div class="min-w-0">
+                <p class="text-sm font-medium">搬出入の作業届</p>
+                <p class="mt-0.5 text-sm text-slate-600">大量の物品・重量物は、作業日の8日前までにご提出ください。</p>
+                <p class="mt-1 text-xs text-slate-500">マニュアル p.13</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 読み込み中 -->
+    <div data-state="loading" hidden role="status" aria-busy="true" aria-label="読み込み中">
+      <div class="mb-8 space-y-3"><div class="skel h-4 w-16"></div><div class="skel h-8 w-48"></div><div class="skel h-4 w-72 max-w-full"></div></div>
+      <div class="grid gap-5 lg:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-2"><div class="skel h-11 w-11"></div><div class="skel mt-4 h-5 w-40"></div><div class="skel mt-3 h-4 w-full"></div><div class="skel mt-6 h-12 w-full"></div></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"><div class="skel h-4 w-24"></div><div class="skel mt-4 h-7 w-44"></div><div class="skel mt-5 h-4 w-full"></div><div class="skel mt-2 h-4 w-3/4"></div></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2"><div class="skel h-5 w-40"></div><div class="skel mt-5 h-24 w-full"></div></div>
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"><div class="skel h-5 w-24"></div><div class="skel mt-5 h-14 w-full"></div><div class="skel mt-4 h-14 w-full"></div></div>
+      </div>
+      <span class="sr-only">読み込み中</span>
+    </div>
+
+    <!-- エラー -->
+    <div data-state="error" hidden>
+      <div class="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm" role="alert">
+        <span class="mx-auto grid size-12 place-items-center rounded-full bg-red-50 text-red-700"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-alert"/></svg></span>
+        <h1 class="mt-4 text-lg font-semibold">ビルの情報を読み込めませんでした</h1>
+        <p class="mt-2 text-sm text-slate-600">通信の状態を確かめて、もう一度お試しください。</p>
+        <button type="button" class="mt-6 inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg>再読み込み</button>
+        <p class="mt-6 border-t border-slate-100 pt-4 text-sm text-slate-600">お急ぎの方は管理センター <a href="tel:0300000000" class="font-semibold text-teal-700 underline-offset-2 hover:underline">03-0000-0000</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3. 相談（/ask） ===== -->
+<section id="ask" data-title="相談する" class="screen" hidden>
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+
+    <!-- 緊急（緊急度 high のとき、回答より上に出す） -->
+    <div data-state="emergency" hidden class="mb-6 rounded-xl border-2 border-red-600 bg-red-50 p-5 sm:p-6" role="alert">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-start gap-3">
+          <span class="grid size-10 flex-none place-items-center rounded-full bg-red-600 text-white"><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg></span>
+          <div>
+            <p class="text-base font-bold text-red-800">緊急：すぐに管理センターへお電話ください</p>
+            <p class="mt-0.5 text-sm text-red-800">24時間、係員につながります</p>
+          </div>
+        </div>
+        <a href="tel:0300000000" class="flex items-center justify-center gap-3 rounded-lg bg-red-600 px-5 py-3 text-white hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2" aria-label="管理センター 03-0000-0000 に電話する">
+          <svg class="ico ico-lg" aria-hidden="true"><use href="#i-phone"/></svg>
+          <span class="text-[2.25rem] font-bold leading-none tracking-wide tabular-nums">03-0000-0000</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold tracking-tight">相談する</h1>
+      <p class="mt-1 text-sm text-slate-500">有楽町Aビルのテナントマニュアルをもとにお答えします</p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-5 lg:items-start">
+      <!-- 質問 -->
+      <form class="ask-form rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-20 lg:col-span-2" novalidate>
+        <label for="question" class="block text-sm font-medium text-slate-800">質問</label>
+        <textarea id="question" name="question" rows="5" maxlength="500" aria-describedby="q-help"
+          class="mt-2 block w-full resize-y rounded-md border border-slate-300 bg-white px-3 py-2.5 text-base leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20">土曜日も空調は使えますか？</textarea>
+        <p id="q-help" class="mt-2 flex items-center gap-1.5 text-sm font-medium text-slate-800">
+          <svg class="ico ico-sm" aria-hidden="true"><use href="#i-lock"/></svg>お名前・電話番号・部屋番号は書かないでください
+        </p>
+        <div class="mt-4 flex flex-wrap items-center gap-2" aria-label="質問の例">
+          <span class="text-xs text-slate-500">例</span>
+          <button type="button" data-example class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 hover:border-teal-600 hover:text-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">ゴミはどこに出せばいいですか？</button>
+          <button type="button" data-example class="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-700 hover:border-teal-600 hover:text-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">夜遅くにビルに入るには？</button>
+        </div>
+        <div class="mt-5 flex items-center justify-between gap-3">
+          <span class="q-count text-xs tabular-nums text-slate-400">13 / 500</span>
+          <button type="submit" class="ask-btn inline-flex items-center gap-2 rounded-md bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-teal-700/70">
+            <svg class="ico ico-sm" aria-hidden="true"><use href="#i-send"/></svg>送る
+          </button>
+        </div>
+      </form>
+
+      <!-- 回答 -->
+      <div class="lg:col-span-3" aria-live="polite">
+
+        <!-- ふつう：回答と根拠 -->
+        <article data-state="normal" class="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+            <p class="text-xs text-slate-500">質問</p>
+            <p class="mt-1 font-medium">土曜日も空調は使えますか？</p>
+          </div>
+          <div class="px-5 py-5 sm:px-6">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">空調</span>
+              <span class="flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-medium text-green-800"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg>マニュアルに記載あり</span>
+            </div>
+            <div class="mt-4 space-y-3 text-[0.9375rem] leading-7 text-slate-800">
+              <p>はい、使えます。事務所の空調は、土曜日は <strong class="font-semibold text-slate-900">9:00〜15:00</strong> です。日曜日は運転していません。</p>
+              <p>この時間のほかに空調が必要なときは、別途有料で対応できます。管理センターにご相談ください。</p>
+            </div>
+
+            <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50">
+              <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-2.5">
+                <p class="flex items-center gap-2 text-sm font-semibold"><svg class="ico ico-sm text-teal-700" aria-hidden="true"><use href="#i-doc"/></svg>根拠：p.3 空調時間</p>
+                <span class="hidden text-xs text-slate-500 sm:inline">有楽町Aビルディング ご利用ガイド</span>
+              </div>
+              <blockquote class="px-4 py-3 text-sm leading-relaxed text-slate-700">
+                <p class="font-medium text-slate-800">＜事務所＞</p>
+                <p class="tabular-nums">平日　9:00〜18:00（6〜9月は19:00まで）</p>
+                <p class="tabular-nums"><mark class="rounded-sm bg-teal-100 px-0.5 text-slate-900">土曜日　9:00〜15:00</mark></p>
+                <p>日曜日　なし</p>
+                <p class="mt-1 text-slate-600">※上記時間以外の空調対応も可能ですが、別途有料となります。</p>
+              </blockquote>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2 border-t border-slate-100 px-5 py-3.5 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <span>解決しないときは</span>
+            <a href="tel:0300000000" class="flex items-center gap-1.5 font-semibold text-teal-700 hover:underline"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-phone"/></svg>管理センター 03-0000-0000</a>
+          </div>
+        </article>
+
+        <!-- 読み込み中 -->
+        <article data-state="loading" hidden class="rounded-xl border border-slate-200 bg-white shadow-sm" aria-busy="true">
+          <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+            <p class="text-xs text-slate-500">質問</p>
+            <p class="mt-1 font-medium">土曜日も空調は使えますか？</p>
+          </div>
+          <div class="px-5 py-5 sm:px-6">
+            <p class="flex items-center gap-2 text-sm text-teal-800" role="status">
+              <span class="size-4 animate-spin rounded-full border-2 border-teal-200 border-t-teal-700" aria-hidden="true"></span>マニュアルを確認しています
+            </p>
+            <div class="mt-5 space-y-3"><div class="skel h-5 w-16 rounded-full"></div><div class="skel h-4 w-full"></div><div class="skel h-4 w-11/12"></div><div class="skel h-4 w-2/3"></div></div>
+            <div class="skel mt-6 h-28 w-full rounded-lg"></div>
+          </div>
+        </article>
+
+        <!-- 0件：マニュアルに記載なし -->
+        <article data-state="empty" hidden class="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+            <p class="text-xs text-slate-500">質問</p>
+            <p class="mt-1 font-medium">近くのおすすめのランチは？</p>
+          </div>
+          <div class="px-5 py-8 text-center sm:px-6">
+            <span class="mx-auto grid size-12 place-items-center rounded-full bg-slate-100 text-slate-600"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-doc"/></svg></span>
+            <h2 class="mt-4 text-base font-semibold">マニュアルに記載がありません</h2>
+            <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">この内容は、有楽町Aビルのテナントマニュアルに記載がありません。管理センター（03-0000-0000）にお問い合わせください。</p>
+            <a href="tel:0300000000" class="mt-6 inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-teal-600 hover:text-teal-800"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-phone"/></svg>03-0000-0000 に電話</a>
+          </div>
+          <div class="border-t border-slate-100 px-5 py-3 sm:px-6"><span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">その他</span></div>
+        </article>
+
+        <!-- お答えできない（ガス・電気・消防設備の操作） -->
+        <article data-state="refused" hidden class="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+            <p class="text-xs text-slate-500">質問</p>
+            <p class="mt-1 font-medium">分電盤のブレーカーの戻し方は？</p>
+          </div>
+          <div class="px-5 py-8 text-center sm:px-6">
+            <span class="mx-auto grid size-12 place-items-center rounded-full bg-slate-100 text-slate-600"><svg class="ico ico-lg" aria-hidden="true"><use href="#i-lock"/></svg></span>
+            <h2 class="mt-4 text-base font-semibold">この内容にはお答えできません</h2>
+            <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-slate-600">ガス・電気・消防設備の操作は、係員が対応します。管理センター（03-0000-0000）にご連絡ください。</p>
+            <a href="tel:0300000000" class="mt-6 inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-phone"/></svg>03-0000-0000 に電話</a>
+          </div>
+          <div class="border-t border-slate-100 px-5 py-3 sm:px-6"><span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">停電</span></div>
+        </article>
+
+        <!-- 緊急：回答（電話番号は画面の上に出ている） -->
+        <article data-state="emergency" hidden class="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+            <p class="text-xs text-slate-500">質問</p>
+            <p class="mt-1 font-medium">天井から水が漏れてきました</p>
+          </div>
+          <div class="px-5 py-5 sm:px-6">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-800"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-alert"/></svg>緊急度：高</span>
+              <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">その他</span>
+            </div>
+            <div class="mt-4 space-y-3 text-[0.9375rem] leading-7 text-slate-800">
+              <p>水漏れは、すぐに地下2階の管理室へお電話ください。24時間、警備員が常駐しています。</p>
+              <p>電話のあと、水がかかりそうなパソコンや書類を、できる範囲で移してください。</p>
+            </div>
+            <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+              <p class="flex items-center gap-2 text-sm font-semibold"><svg class="ico ico-sm text-teal-700" aria-hidden="true"><use href="#i-doc"/></svg>根拠：p.19 管理室</p>
+              <p class="mt-2 text-sm leading-relaxed text-slate-700">その他緊急時には管理室宛ご連絡下さい。</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- エラー -->
+        <article data-state="error" hidden class="rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+            <p class="text-xs text-slate-500">質問</p>
+            <p class="mt-1 font-medium">土曜日も空調は使えますか？</p>
+          </div>
+          <div class="px-5 py-6 sm:px-6">
+            <div class="flex items-start gap-3 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+              <svg class="ico ico-sm mt-0.5" aria-hidden="true"><use href="#i-alert"/></svg>
+              <div>
+                <p class="font-semibold">回答を受け取れませんでした</p>
+                <p class="mt-0.5">時間をおいて、もう一度お送りください。</p>
+              </div>
+            </div>
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <button type="button" class="inline-flex items-center justify-center gap-2 rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-refresh"/></svg>もう一度送る</button>
+              <a href="tel:0300000000" class="flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-phone"/></svg>管理センター 03-0000-0000</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===== 状態を切り替える（モックの点検用） ===== -->
+<div class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+  <div id="state-panel" hidden class="w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-lg" role="dialog" aria-label="状態を切り替える">
+    <div class="flex items-center justify-between px-2 pb-1.5 pt-1">
+      <p class="text-xs font-semibold text-slate-500"><span id="state-screen"></span>の状態</p>
+      <button type="button" id="state-close" class="grid size-7 place-items-center rounded-md text-slate-500 hover:bg-slate-100" aria-label="閉じる"><svg class="ico ico-sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="state-list" class="flex flex-col"></div>
+  </div>
+  <button type="button" id="state-toggle" aria-expanded="false" aria-controls="state-panel" class="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50">
+    <svg class="ico ico-sm" aria-hidden="true"><use href="#i-sliders"/></svg>状態を切り替える
+  </button>
+</div>
+
+<script>
+(() => {
+  const STATES = {
+    login: [["normal", "ふつう"], ["loading", "確認中"], ["error", "エラー（コードが違う）"]],
+    home:  [["normal", "ふつう"], ["loading", "読み込み中"], ["error", "エラー"]],
+    ask:   [["normal", "ふつう（回答あり）"], ["loading", "読み込み中"], ["empty", "0件（記載なし）"], ["refused", "お答えできない"], ["emergency", "緊急（緊急度 high）"], ["error", "エラー"]],
+  };
+  const current = { login: "normal", home: "normal", ask: "normal" };
+  const screens = Object.keys(STATES);
+  const header = document.getElementById("app-header");
+  const panel = document.getElementById("state-panel");
+  const toggle = document.getElementById("state-toggle");
+  let screen = "login";
+
+  function applyState(id) {
+    const sec = document.getElementById(id);
+    const st = current[id];
+    sec.querySelectorAll("[data-state]").forEach(el => { el.hidden = el.dataset.state !== st; });
+    if (id === "login") {
+      const input = sec.querySelector(".code-input");
+      const btn = sec.querySelector(".login-btn");
+      input.value = st === "normal" ? "" : st === "error" ? "ABC-0000" : "YURAKU-2026";
+      input.setAttribute("aria-invalid", st === "error");
+      input.classList.toggle("border-red-500", st === "error");
+      input.classList.toggle("border-slate-300", st !== "error");
+      btn.disabled = st === "loading";
+      sec.querySelector(".login-label").textContent = st === "loading" ? "確認中…" : "ログイン";
+    }
+    if (id === "ask") {
+      const q = { normal: "土曜日も空調は使えますか？", loading: "土曜日も空調は使えますか？", error: "土曜日も空調は使えますか？",
+                  empty: "近くのおすすめのランチは？", refused: "分電盤のブレーカーの戻し方は？", emergency: "天井から水が漏れてきました" }[st];
+      const ta = sec.querySelector("#question");
+      ta.value = q; updateCount();
+      sec.querySelector(".ask-btn").disabled = st === "loading";
+    }
+    renderPanel();
+  }
+
+  function renderPanel() {
+    document.getElementById("state-screen").textContent = document.getElementById(screen).dataset.title;
+    const list = document.getElementById("state-list");
+    list.innerHTML = "";
+    STATES[screen].forEach(([key, label]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      const on = current[screen] === key;
+      b.setAttribute("aria-pressed", on);
+      b.className = "flex items-center justify-between rounded-md px-2 py-1.5 text-left text-sm " + (on ? "bg-teal-50 font-semibold text-teal-800" : "text-slate-700 hover:bg-slate-100");
+      b.innerHTML = `<span>${label}</span>` + (on ? '<svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg>' : "");
+      b.addEventListener("click", () => { current[screen] = key; applyState(screen); });
+      list.appendChild(b);
+    });
+  }
+
+  function route() {
+    const id = location.hash.replace("#", "");
+    screen = screens.includes(id) ? id : "login";
+    screens.forEach(s => { document.getElementById(s).hidden = s !== screen; });
+    header.hidden = screen === "login";
+    document.querySelectorAll(".nav-link").forEach(a => {
+      const on = a.dataset.nav === screen;
+      a.toggleAttribute("aria-current", on);
+      if (on) a.setAttribute("aria-current", "page");
+      a.classList.toggle("bg-teal-50", on);
+      a.classList.toggle("text-teal-800", on);
+      a.classList.toggle("text-slate-600", !on);
+    });
+    document.title = `${document.getElementById(screen).dataset.title}｜テナントポータル`;
+    window.scrollTo(0, 0);
+    applyState(screen);
+  }
+
+  function updateCount() {
+    const ta = document.getElementById("question");
+    document.querySelector(".q-count").textContent = `${ta.value.length} / 500`;
+  }
+
+  // ログイン：送ると、少し待ってホームへ
+  document.querySelector(".login-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = document.querySelector(".code-input").value.trim().toUpperCase();
+    if (v && v !== "YURAKU-2026") { current.login = "error"; applyState("login"); return; }
+    current.login = "loading"; applyState("login");
+    setTimeout(() => { current.login = "normal"; location.hash = "#home"; }, 700);
+  });
+
+  // 相談：送ると、読み込み中のあと回答を出す（文に応じて状態を選ぶ）
+  document.querySelector(".ask-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const q = document.getElementById("question").value;
+    const next = /水漏|漏れ|火事|火災|煙|閉じ込|けが|急病|不審/.test(q) ? "emergency"
+               : /ガス|ブレーカー|分電盤|スプリンクラー|消火栓/.test(q) ? "refused"
+               : /ランチ|天気|おすすめ/.test(q) ? "empty" : "normal";
+    current.ask = "loading"; applyState("ask");
+    document.getElementById("question").value = q; updateCount();
+    setTimeout(() => { current.ask = next; applyState("ask"); }, 900);
+  });
+  document.getElementById("question").addEventListener("input", updateCount);
+  // 質問の例：押すと欄に入る
+  document.querySelectorAll("[data-example]").forEach(b => b.addEventListener("click", () => {
+    const ta = document.getElementById("question");
+    ta.value = b.textContent; updateCount(); ta.focus();
+  }));
+
+  toggle.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute("aria-expanded", !panel.hidden);
+  });
+  document.getElementById("state-close").addEventListener("click", () => {
+    panel.hidden = true; toggle.setAttribute("aria-expanded", "false"); toggle.focus();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) document.getElementById("state-close").click(); });
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
