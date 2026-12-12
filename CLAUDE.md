@@ -65,7 +65,12 @@
   - POST /api/ask：{ "question": string }（前後の空白を除いて1〜500文字。src/schemas/ask.ts の AskSchema）→ 200 { "answer": string, "urgency": "high"|"medium"|"low", "category": string, "source_page": number|null } の4つだけ。ログインしていなければ 401 NOT_LOGGED_IN
   - エラーはすべて apiError で { "error": { "code", "message" } }。code は INVALID_CODE（401。ビルのコードが違う、または空）、NOT_LOGGED_IN（401。ログインしていない、または期限切れ）、INVALID_QUESTION（400。質問が空、または500文字を超える）、LLM_UNAVAILABLE（503。AI が使えない、または回答の形が読み取れない）、TOO_MANY_REQUESTS（429。回数の上限。取り決めだけで、MVP では作らない）
   - ビルの id は送るものに入れず、いつも Cookie のセッションから決める
-- AI の回答の形：（Section 5.2 で、ai-design のスキルの案を確かめてから書き足す）
+- AI の回答の形（src/schemas/answer.ts、指示の文は prompts/answer.md）：
+  - AnswerSchema（Zod）と型 Answer。項目は次の4つだけ（POST /api/ask が返すものと同じ）
+  - answer: string（1文字以上。回答の文）
+  - urgency: "high" | "medium" | "low"（high＝すぐに人が動く、medium＝今日中、low＝それ以外。定数 URGENCIES）
+  - category: "空調" | "ゴミ" | "入退館" | "停電" | "共用施設" | "駐輪場" | "その他"（定数 CATEGORIES）
+  - source_page: number | null（根拠のページ番号。1以上の整数。マニュアルに記載がないとき、ガス・電気・消防設備の操作で答えないときは null）
 - 関数：（Chapter 6・7 で作った関数を、tdd のスキルが書き足す）
 
 ## コードの決まり
